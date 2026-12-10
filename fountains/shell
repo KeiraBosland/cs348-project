@@ -1,0 +1,20 @@
+from fountains.models import Tag
+
+tag_names = [
+    "Freezing Cold",
+    "Lukewarm / Room Temp",
+    "Firehose Pressure",
+    "Sad Dribble",
+    "Extremely Average",
+    "Tastes Like Iron / Pennies",
+    "Pure Spring Crisp",
+    "No Bottle Filler",
+    "Overall Bad Taste",
+    "Hot??",
+    "Broken Bottle Sensor",
+]
+
+for name in tag_names:
+    Tag.objects.get_or_create(tag_name=name)
+
+print(f"Tags now in database: {Tag.objects.count()}")

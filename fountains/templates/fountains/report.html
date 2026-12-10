@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Report | BoilerSpout</title>
+    <style>
+        :root {
+            --bg-page: #e8f1f5;
+            --box-bg: #ffffff;
+            --border-soft: #c8dce5;
+            --text-main: #1f3344;
+            --text-sub: #546e7f;
+            --blue-accent: #2c7da0;
+            --blue-light: #d8ecf4;
+            --blue-pill: #e7f2f7;
+            --purdue-gold: #c28e0e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+        body { background-color: var(--bg-page); color: var(--text-main); padding: 25px 20px; line-height: 1.4; }
+        .wrapper { max-width: 960px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-soft);
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+        .logo { font-size: 32px; font-weight: 700; color: var(--text-main); text-decoration: none; }
+        .logo-sub {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-sub);
+            letter-spacing: 0.2px;
+            margin-top: 2px;
+        }
+        .logo span { color: var(--purdue-gold); }
+        .nav-link {
+            color: var(--blue-accent);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border: 1px solid var(--blue-accent);
+            border-radius: 4px;
+            background: #ffffff;
+        }
+        .nav-link:hover { background: var(--blue-light); }
+
+        .panel {
+            background: var(--box-bg);
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .panel h2 {
+            font-size: 16px;
+            color: var(--text-main);
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 6px;
+        }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .stat-card {
+            background: #f7fbfd;
+            border: 1px solid var(--border-soft);
+            border-radius: 4px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-val { font-size: 22px; font-weight: 700; color: var(--blue-accent); }
+        .stat-lbl { font-size: 11px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; margin-top: 4px; }
+
+        /* Filter Form */
+        .filter-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+        .filter-field { display: flex; flex-direction: column; gap: 4px; }
+        label { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+        select {
+            padding: 7px 10px;
+            border: 1px solid var(--border-soft);
+            border-radius: 4px;
+            font-size: 13px;
+            background: #ffffff;
+            color: var(--text-main);
+        }
+        select:focus { border-color: var(--blue-accent); outline: none; }
+        .btn-filter {
+            background: var(--blue-accent);
+            color: #ffffff;
+            border: none;
+            padding: 7px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-reset { color: var(--text-sub); text-decoration: none; font-size: 13px; padding: 7px 10px; }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+        th { background: #f0f7fa; color: var(--text-main); text-align: left; padding: 8px; border: 1px solid var(--border-soft); }
+        td { padding: 8px; border: 1px solid var(--border-soft); vertical-align: top; }
+        tr:nth-child(even) { background: #fafdfe; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <header>
+        <a href="{% url 'review_list' %}" class="logo">
+            Boiler<span class="gold">Spout</span>
+            <span class="logo-sub">  Purdue's Campus Drinking Fountain Database</span>
+        </a>
+        <a href="{% url 'review_list' %}" class="nav-link">Review Form</a>
+    </header>
+
+    <!-- Stats -->
+    <div class="panel">
+        <h2>Campus Water Summary</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-val">{{ stats.total_reviews }}</div>
+                <div class="stat-lbl">Reviews Logged</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val">{% if stats.avg_chill %}{{ stats.avg_chill|floatformat:1 }}{% else %}-{% endif %} / 5</div>
+                <div class="stat-lbl">Average Chill</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val">{% if stats.avg_taste %}{{ stats.avg_taste|floatformat:1 }}{% else %}-{% endif %} / 5</div>
+                <div class="stat-lbl">Average Taste</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-val">{{ stats.red_pct }}%</div>
+                <div class="stat-lbl">Red Filter Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Sorting -->
+    <div class="panel">
+        <h2>Filter and Sort Campus Reviews</h2>
+        <form method="GET" class="filter-row">
+            <div class="filter-field">
+                <label for="building">Building</label>
+                <select name="building" id="building">
+                    <option value="">All Buildings</option>
+                    {% for b in buildings %}
+                        <option value="{{ b.building_code }}" {% if b.building_code == selected_building %}selected{% endif %}>
+                            {{ b.building_code }} - {{ b.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="floor">Floor</label>
+                <select name="floor" id="floor">
+                    <option value="">All Floors</option>
+                    {% for fl in floors %}
+                        <option value="{{ fl }}" {% if selected_floor|stringformat:"s" == fl|stringformat:"s" %}selected{% endif %}>
+                            Floor {{ fl }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="sort_by">Sort By</label>
+                <select name="sort_by" id="sort_by">
+                    <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Date (Newest First)</option>
+                    <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Date (Oldest First)</option>
+                    <option value="chill_high" {% if selected_sort == 'chill_high' %}selected{% endif %}>Chill Score (Highest)</option>
+                    <option value="chill_low" {% if selected_sort == 'chill_low' %}selected{% endif %}>Chill Score (Lowest)</option>
+                    <option value="taste_high" {% if selected_sort == 'taste_high' %}selected{% endif %}>Taste Score (Highest)</option>
+                    <option value="taste_low" {% if selected_sort == 'taste_low' %}selected{% endif %}>Taste Score (Lowest)</option>
+                    <option value="floor" {% if selected_sort == 'floor' %}selected{% endif %}>Floor Level</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-filter">Apply</button>
+            <a href="{% url 'fountain_report' %}" class="btn-reset">Reset</a>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="panel">
+        <h2>All Campus Reviews ({{ reviews|length }})</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Building</th>
+                        <th>Floor & Location</th>
+                        <th>Model</th>
+                        <th>Reviewer</th>
+                        <th>Chill</th>
+                        <th>Taste</th>
+                        <th>Filter</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reviews %}
+                    <tr>
+                        <td><strong>{{ r.fountain.building.building_code }}</strong></td>
+                        <td>Floor {{ r.fountain.floor_number }} ({{ r.fountain.location_description }})</td>
+                        <td><small>{{ r.fountain.get_fountain_type_display }}</small></td>
+                        <td>{{ r.reviewer.purdue_username }}</td>
+                        <td>{{ r.chill_rating }}/5</td>
+                        <td>{{ r.taste_rating }}/5</td>
+                        <td>{{ r.get_filter_status_display }}</td>
+                        <td>{{ r.review_text|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; color: var(--text-sub); padding: 20px;">
+                            No campus reviews match this criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

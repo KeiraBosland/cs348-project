@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Review | BoilerSpout</title>
+    <style>
+        :root {
+            --bg-page: #e8f1f5;
+            --box-bg: #ffffff;
+            --border-soft: #c8dce5;
+            --text-main: #1f3344;
+            --text-sub: #546e7f;
+            --blue-accent: #2c7da0;
+            --blue-light: #d8ecf4;
+            --purdue-gold: #c28e0e;
+            --danger-red: #a13b3b;
+            --danger-bg: #fdf2f2;
+            --danger-border: #f5c6c6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+        body { background-color: var(--bg-page); color: var(--text-main); padding: 25px 20px; line-height: 1.4; }
+        .wrapper { max-width: 860px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-soft);
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+        .logo {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 30px;
+            font-weight: 700;
+        }
+        .logo span.gold {
+            color: var(--purdue-gold);
+        }
+        .logo-sub {
+            font-size: 20px;
+            font-weight: 600;
+            color: #000000;
+        }
+        .nav-link {
+            color: var(--blue-accent);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border: 1px solid var(--blue-accent);
+            border-radius: 4px;
+            background: #ffffff;
+        }
+        .nav-link:hover { background: var(--blue-light); }
+
+        .panel {
+            background: var(--box-bg);
+            border: 1px solid var(--border-soft);
+            border-radius: 6px;
+            padding: 22px;
+            margin-bottom: 24px;
+        }
+        .panel h2 {
+            font-size: 17px;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 8px;
+        }
+
+        .notice-box {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            border-radius: 4px;
+            padding: 12px 14px;
+            color: var(--danger-red);
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .summary-list {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .summary-item {
+            display: flex;
+            gap: 12px;
+        }
+        .summary-label {
+            width: 140px;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+        .summary-val {
+            color: var(--text-main);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-top: 1px solid var(--border-soft);
+            padding-top: 16px;
+        }
+        .btn-confirm-del {
+            background: var(--danger-red);
+            color: #ffffff;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-confirm-del:hover { background: #882f2f; }
+        .btn-cancel {
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 8px 12px;
+        }
+        .btn-cancel:hover { color: var(--text-main); }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <header>
+        <a href="{% url 'review_list' %}" class="logo">
+            Boiler<span class="gold">Spout</span>
+            <span class="logo-sub">— Purdue's Campus Drinking Fountain Database</span>
+        </a>
+        <a href="{% url 'review_list' %}" class="nav-link">Back to Reviews</a>
+    </header>
+
+    <div class="panel">
+        <h2>Confirm Review Deletion</h2>
+
+        <div class="notice-box">
+            Are you sure you want to delete this review? This action cannot be undone.
+        </div>
+
+        <div class="summary-list">
+            <div class="summary-item">
+                <span class="summary-label">Reviewer:</span>
+                <span class="summary-val">{{ review.reviewer.purdue_username }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Location:</span>
+                <span class="summary-val">
+                    <strong>{{ review.fountain.building.building_code }}</strong> — Floor {{ review.fountain.floor_number }} ({{ review.fountain.location_description }})
+                </span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Fountain Model:</span>
+                <span class="summary-val">{{ review.fountain.get_fountain_type_display }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Ratings:</span>
+                <span class="summary-val">Chill: {{ review.chill_rating }}/5 | Taste: {{ review.taste_rating }}/5</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Filter Status:</span>
+                <span class="summary-val">{{ review.get_filter_status_display }}</span>
+            </div>
+            {% if review.review_text %}
+            <div class="summary-item">
+                <span class="summary-label">Notes:</span>
+                <span class="summary-val">{{ review.review_text }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="btn-group">
+                <button type="submit" class="btn-confirm-del">Delete Review</button>
+                <a href="{% url 'review_list' %}" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+</body>
+</html>
